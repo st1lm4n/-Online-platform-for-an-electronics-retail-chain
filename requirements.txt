@@ -1,0 +1,15 @@
+drf-yasg
+python-dotenv
+pip~=25.2
+attrs~=25.3.0
+pyOpenSSL~=24.3.0
+cryptography~=44.0.3
+pillow~=11.3.0
+filelock~=3.19.1
+redis~=6.4.0
+djangorestframework~=3.15.2
+django-perms~=2.1.0
+django-filter~=25.1
+Django
+psycopg2-binary
+
