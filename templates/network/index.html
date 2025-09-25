@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная - Электронная торговая сеть{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Добро пожаловать в электронную торговую сеть</h1>
+            {% if user.is_authenticated %}
+            <a href="{% url 'network:node_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Добавить новое звено
+            </a>
+            {% endif %}
+        </div>
+        
+        <div class="row mb-4">
+            <div class="col-md-4 mb-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="bi bi-building display-4 text-primary mb-3"></i>
+                        <h5 class="card-title">Заводы</h5>
+                        <p class="card-text">Управление производственными предприятиями</p>
+                        <p class="fs-3 fw-bold">{{ factory_count }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="bi bi-shop display-4 text-success mb-3"></i>
+                        <h5 class="card-title">Розничные сети</h5>
+                        <p class="card-text">Управление розничными точками продаж</p>
+                        <p class="fs-3 fw-bold">{{ retail_count }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="bi bi-person-badge display-4 text-info mb-3"></i>
+                        <h5 class="card-title">ИП</h5>
+                        <p class="card-text">Управление индивидуальными предпринимателями</p>
+                        <p class="fs-3 fw-bold">{{ entrepreneur_count }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Последние добавленные звенья</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_nodes %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Название</th>
+                                <th>Тип</th>
+                                <th>Город</th>
+                                <th>Поставщик</th>
+                                <th>Задолженность</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for node in recent_nodes %}
+                            <tr>
+                                <td>{{ node.name }}</td>
+                                <td>
+                                    <span class="badge bg-{% if node.object_type == 0 %}primary{% elif node.object_type == 1 %}success{% else %}info{% endif %}">
+                                        {{ node.get_object_type_display }}
+                                    </span>
+                                </td>
+                                <td>{{ node.contacts.city }}</td>
+                                <td>
+                                    {% if node.supplier %}
+                                    <a href="{% url 'network:node_detail' node.supplier.id %}">{{ node.supplier.name }}</a>
+                                    {% else %}
+                                    <span class="text-muted">Нет</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="{% if node.debt > 0 %}text-danger fw-bold{% else %}text-success{% endif %}">
+                                        {{ node.debt }} руб.
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{% url 'network:node_detail' node.id %}" class="text-primary action-icon" title="Просмотр">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    {% if user.is_authenticated %}
+                                    <a href="{% url 'network:node_update' node.id %}" class="text-success action-icon" title="Редактировать">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="{% url 'network:node_delete' node.id %}" class="text-danger action-icon" title="Удалить">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-center mt-3">
+                    <a href="{% url 'network:node_list' %}" class="btn btn-outline-primary">Посмотреть все звенья</a>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-inbox display-4 text-muted"></i>
+                    <p class="mt-3 text-muted">Нет добавленных звеньев сети</p>
+                    <a href="{% url 'network:node_create' %}" class="btn btn-primary">Добавить первое звено</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
